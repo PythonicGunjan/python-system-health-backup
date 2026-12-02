@@ -2,16 +2,19 @@ import os
 import shutil
 from datetime import datetime
 import psutil
+import boto3
+from botocore.exceptions import NoCredentialsError, ClientError
 
 # THRESHOLDS
 CPU_LIMIT = 80.0
 RAM_LIMIT = 80.0
 DISK_LIMIT = 85.0
 
-# FOULLDERS
+# FOULDERS
 SOURCE_FOLDER = "Important_Data"
 BACKUP_FOLDER = "Backup"
 LOG_FILE = "system_alerts.log"
+S3_BUCKET_NAME = "system-backup-2026"
 
 # CHECK SYSTEM HEALTH
 CPU_USAGE = psutil.cpu_percent(interval=1)
@@ -37,6 +40,17 @@ if os.path.exists(SOURCE_FOLDER):
     BACKUP_PATH = os.path.join(BACKUP_FOLDER, f"Backup_{FILE_TIME}")
     shutil.make_archive(BACKUP_PATH, "zip",SOURCE_FOLDER)
     print(f"Backup created successfully: {BACKUP_PATH}.zip")
+
+    full_zip_path = f"{BACKUP_PATH}.zip"
+    zip_filename = os.path.basename(full_zip_path)
+    try:
+        s3_client = boto3.client("s3")
+        s3_client.upload_file(full_zip_path, S3_BUCKET_NAME, zip_filename)
+        print(f"Cloud upload successful! Uploaded '{zip_filename}' to S3.")
+    except NoCredentialsError:
+        print("Error: AWS credentials not found. Check your .aws/credentials file.")
+    except ClientError as e:
+        print(f"AWS S3 upload failed: {e}")
 
 else:
     print(f"ERROR: '{SOURCE_FOLDER}' folder not found.")
