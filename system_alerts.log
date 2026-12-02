@@ -1,1 +1,2 @@
+# when threshold limit is set to -> 20.0
 ALERT! High resource usage detected -> [2026-12-02 14:26:20] CPU: 33.2% | RAM: 57.6% | Disk: 31.6%
